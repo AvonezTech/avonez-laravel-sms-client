@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AvonezSmsClient\AvonezSmsClient;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 class AvonezSmsClientServiceProvider extends ServiceProvider
@@ -23,6 +24,8 @@ class AvonezSmsClientServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Blade::if('avonezFeature', fn (string $type, string|int $subscriber, string $slug, string $units = '1'): bool => $this->app->make(AvonezSmsClient::class)->available($type, $subscriber, $slug, $units));
+
         $this->loadRoutesFrom(__DIR__.'/../routes/avonez-laravel-sms-client.php');
 
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'avonez-laravel-sms-client');

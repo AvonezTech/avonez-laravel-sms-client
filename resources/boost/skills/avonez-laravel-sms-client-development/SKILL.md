@@ -22,20 +22,29 @@ Use this skill when a Laravel application needs to integrate the Avonez Laravel 
 - confirm the app is a Laravel project
 - inspect the target code paths where the package should be applied
 
-### 2. Apply the package's public API
+### 2. Configure and use the client
 
-Document how to integrate Avonez Laravel Sms Client here, replacing this placeholder with the integration steps for your package.
+- Set `AVONEZ_SMS_URL` to the API base URL without `/api/v1`, and `AVONEZ_SMS_TOKEN` to the service bearer token.
+- Optionally publish configuration with `php artisan vendor:publish --tag=avonez-laravel-sms-client-config`.
+- Inject `AvonezSmsClient\AvonezSmsClient\AvonezSmsClient` or use `AvonezSmsClient\AvonezSmsClient\Facades\AvonezSmsClient`.
+- Use explicit subscriber type and Avonez ID. Use `available($type, $id, $slug, $units)` for a boolean, `availability()` for the envelope, and `consume()` or `release()` with decimal-string units and an optional caller-provided idempotency key.
+- Use `@avonezFeature($type, $id, $slug, $units)` / `@else` / `@endavonezFeature` for presentation. Enforce and consume server-side as well.
+- Use `service()`, `overview()`, `plans()`, `plan()`, `price()`, `features()`, `feature()`, `subscriptions()`, `usages()`, `subscriberSubscriptions()`, `status()`, `entitlements()`, `grants()`, and `subscriberUsages()` for API reads. Paginated list methods accept a query array and return the full response envelope.
 
 ## Rules, References, and Templates
 
 Read before executing:
 
-- no additional resource files for this skill
+- Consult the package README for signatures, setup, error behavior, and examples.
 
 ## Examples
 
-- describe a representative integration scenario for Avonez Laravel Sms Client
+- Check `AvonezSmsClient::available('user', $avonezId, 'messages', '1')`, then atomically consume with `AvonezSmsClient::consume('user', $avonezId, 'messages', '1', $idempotencyKey)`.
+- Fake the remote API in tests with Laravel's `Http::fake()`.
 
 ## Anti-patterns
 
-- do not document package internals here; keep the skill focused on adoption in Laravel apps
+- Do not infer the Avonez subscriber ID from an application model without an explicit mapping.
+- Do not treat an availability check as a reservation or rely on Blade as authorization.
+- Do not silently convert API errors to denied access, reuse a key for different mutations, or assume automatic retries or caching.
+- This API manages subscriptions and entitlements; it does not send SMS.

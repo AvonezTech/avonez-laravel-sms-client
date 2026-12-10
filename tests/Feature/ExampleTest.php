@@ -16,6 +16,13 @@ it('merges the package config', function () {
     expect(config('avonez-laravel-sms-client.placeholder'))->toBe('default');
 });
 
+it('publishes the package config', function () {
+    $this->artisan('vendor:publish', ['--tag' => 'avonez-laravel-sms-client-config'])
+        ->assertSuccessful();
+
+    expect(file_exists(config_path('avonez-laravel-sms-client.php')))->toBeTrue();
+});
+
 it('loads the package views', function () {
     expect(view()->exists('avonez-laravel-sms-client::placeholder'))->toBeTrue();
 });

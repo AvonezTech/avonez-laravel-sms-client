@@ -20,10 +20,22 @@ You can install the package via Composer:
 composer require avonez-tech/avonez-laravel-sms-client
 ```
 
-Publish the configuration file if you need to customize it:
+Publish the package configuration as part of setup:
 
 ```bash
 php artisan vendor:publish --tag="avonez-laravel-sms-client-config"
+```
+
+List each feature slug your application uses with a `true` value in the published
+`config/avonez-laravel-sms-client.php` file. A missing or `false` slug is disabled;
+`availability()`, `available()`, `consume()`, `release()`, and `@avonezFeature`
+throw `InvalidArgumentException` rather than calling the API for it.
+
+```php
+'features' => [
+    'messages' => true,
+    'seats' => true,
+],
 ```
 
 Set these environment variables in the consuming application:

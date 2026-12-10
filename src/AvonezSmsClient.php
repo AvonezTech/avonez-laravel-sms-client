@@ -149,7 +149,21 @@ class AvonezSmsClient
 
     private function featurePath(string $type, string|int $subscriber, string $slug): string
     {
+        $this->assertFeatureEnabled($slug);
+
         return $this->subscriberPath($type, $subscriber).'/features/'.rawurlencode($slug);
+    }
+
+    private function assertFeatureEnabled(string $slug): void
+    {
+        $features = config('avonez-laravel-sms-client.features', []);
+
+        if (! is_array($features) || ($features[$slug] ?? false) !== true) {
+            throw new InvalidArgumentException(sprintf(
+                'The "%s" feature is not enabled. Add it to the features map in config/avonez-laravel-sms-client.php.',
+                $slug,
+            ));
+        }
     }
 
     /** @param array<string, mixed> $data

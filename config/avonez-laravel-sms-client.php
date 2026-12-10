@@ -10,4 +10,9 @@ return [
 
     'token' => env('AVONEZ_SMS_TOKEN'),
 
+    'features' => [
+        // Add every feature slug used by availability, usage, or Blade checks.
+        // 'messages' => true,
+    ],
+
 ];

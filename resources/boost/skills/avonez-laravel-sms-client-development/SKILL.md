@@ -24,8 +24,9 @@ Use this skill when a Laravel application needs to integrate the Avonez Laravel 
 
 ### 2. Configure and use the client
 
+- Publish the required configuration with `php artisan vendor:publish --tag=avonez-laravel-sms-client-config`.
 - Set `AVONEZ_SMS_URL` to the API base URL without `/api/v1`, and `AVONEZ_SMS_TOKEN` to the service bearer token.
-- Optionally publish configuration with `php artisan vendor:publish --tag=avonez-laravel-sms-client-config`.
+- Add every feature slug used by availability, usage, or Blade checks to the published `config/avonez-laravel-sms-client.php` `features` map with value `true`. Missing and `false` slugs throw `InvalidArgumentException` before a request is sent.
 - Inject `AvonezSmsClient\AvonezSmsClient\AvonezSmsClient` or use `AvonezSmsClient\AvonezSmsClient\Facades\AvonezSmsClient`.
 - Use explicit subscriber type and Avonez ID. Use `available($type, $id, $slug, $units)` for a boolean, `availability()` for the envelope, and `consume()` or `release()` with decimal-string units and an optional caller-provided idempotency key.
 - Use `@avonezFeature($type, $id, $slug, $units)` / `@else` / `@endavonezFeature` for presentation. Enforce and consume server-side as well.

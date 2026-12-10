@@ -14,6 +14,10 @@ use Illuminate\View\ViewException;
 beforeEach(function () {
     config()->set('avonez-laravel-sms-client.url', 'https://api.example.test/');
     config()->set('avonez-laravel-sms-client.token', 'service-token');
+    config()->set('avonez-laravel-sms-client.features', [
+        'messages' => true,
+        'seats' => true,
+    ]);
     Http::preventStrayRequests();
 });
 
@@ -84,6 +88,26 @@ it('returns only the API availability boolean', function (bool $available) {
     expect(Avonez::available('user', 123, 'messages'))->toBe($available);
 })->with([true, false]);
 
+it('rejects feature operations unless the slug is enabled in config', function (string $method, string $slug) {
+    config()->set('avonez-laravel-sms-client.features', ['messages' => true, 'disabled' => false]);
+    Http::fake();
+
+    try {
+        Avonez::{$method}('user', 123, $slug, '1');
+    } finally {
+        Http::assertSentCount(0);
+    }
+})->with([
+    ['availability', 'unlisted'],
+    ['available', 'unlisted'],
+    ['consume', 'unlisted'],
+    ['release', 'unlisted'],
+    ['availability', 'disabled'],
+    ['available', 'disabled'],
+    ['consume', 'disabled'],
+    ['release', 'disabled'],
+])->throws(InvalidArgumentException::class);
+
 it('renders both branches of the Blade availability condition', function (bool $available, string $expected) {
     Http::fake(['*' => Http::response(['data' => ['available' => $available]])]);
 
@@ -92,6 +116,17 @@ it('renders both branches of the Blade availability condition', function (bool $
     expect(trim($output))->toBe($expected);
     Http::assertSent(fn (Request $request): bool => $request->data() === ['units' => '2.5']);
 })->with([[true, 'yes'], [false, 'no']]);
+
+it('does not render a Blade branch for a disabled feature', function () {
+    config()->set('avonez-laravel-sms-client.features', []);
+    Http::fake();
+
+    try {
+        Blade::render("@avonezFeature('user', 123, 'messages') yes @else no @endavonezFeature");
+    } finally {
+        Http::assertSentCount(0);
+    }
+})->throws(ViewException::class);
 
 it('throws HTTP errors without retrying', function (int $status) {
     Http::fake(['*' => Http::response(['message' => 'Error'], $status)]);

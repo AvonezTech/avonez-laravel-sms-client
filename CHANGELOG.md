@@ -1,6 +1,6 @@
 # Release Notes
 
-## [Unreleased](https://github.com/avonez-tech/avonez-laravel-sms-client/compare/v1.0.0...main)
+## [Unreleased](https://github.com/avonez-tech/avonez-laravel-sms-client/compare/Initial release...HEAD)
 
 ### Changed
 
@@ -19,9 +19,13 @@ Publish the config, then list every feature slug your application uses:
 'features' => [
     'messages' => true,
 ],
+
 ```
-
-
 ## [v0.1.0](https://github.com/avonez-tech/avonez-laravel-sms-client/compare/...v0.1.0) - 202x-xx-xx
 
 Initial pre-release.
+
+## [Initial release](https://github.com/avonez-tech/avonez-laravel-sms-client/compare/v1.0.0...Initial release) - 2026-12-10
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+**Full Changelog**: https://github.com/AvonezTech/avonez-laravel-sms-client/compare/v1.0.0...v1.0.1

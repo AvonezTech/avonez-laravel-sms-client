@@ -65,6 +65,8 @@ if (AvonezSmsClient::available('user', $avonezId, 'messages', '1')) {
 
 The subscriber type and ID must identify the exact subscriber in Avonez; the package does not infer them from the logged-in user. `available()` defaults to one unit and returns the API's boolean. It does not reserve units: use the atomic `consume()` operation to actually consume them. Use strings for units to preserve decimal precision (up to eight decimal places). `release()` is for previously consumed limit-type units.
 
+For limit-type features, a limit of `0` means unlimited, not zero available units. The API remains responsible for availability and usage decisions, including any other eligibility checks; the client preserves its responses without interpreting the limit locally.
+
 Pass the same idempotency key only for an identical mutation. The package does not generate keys, retry requests, or cache responses.
 
 ### API Methods

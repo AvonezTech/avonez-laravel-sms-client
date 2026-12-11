@@ -88,6 +88,25 @@ it('returns only the API availability boolean', function (bool $available) {
     expect(Avonez::available('user', 123, 'messages'))->toBe($available);
 })->with([true, false]);
 
+it('preserves unlimited zero limits in API responses', function (string $method, array $arguments, int|string $limit) {
+    $result = ['data' => ['limit' => $limit, 'used' => '10']];
+    Http::fake(['*' => Http::response($result)]);
+
+    expect(app(AvonezSmsClient::class)->{$method}(...$arguments))->toBe($result);
+})->with([
+    ['feature', ['messages'], 0],
+    ['entitlements', ['user', 123], '0'],
+    ['availability', ['user', 123, 'messages'], 0],
+    ['consume', ['user', 123, 'messages', '1'], '0'],
+    ['release', ['user', 123, 'messages', '1'], 0],
+]);
+
+it('uses the API availability result even when a limit is zero', function (bool $available) {
+    Http::fake(['*' => Http::response(['data' => ['limit' => 0, 'available' => $available]])]);
+
+    expect(Avonez::available('user', 123, 'messages'))->toBe($available);
+})->with([true, false]);
+
 it('rejects feature operations unless the slug is enabled in config', function (string $method, string $slug) {
     config()->set('avonez-laravel-sms-client.features', ['messages' => true, 'disabled' => false]);
     Http::fake();

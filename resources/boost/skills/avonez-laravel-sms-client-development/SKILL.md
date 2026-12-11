@@ -29,6 +29,7 @@ Use this skill when a Laravel application needs to integrate the Avonez Laravel 
 - Add every feature slug used by availability, usage, or Blade checks to the published `config/avonez-laravel-sms-client.php` `features` map with value `true`. Missing and `false` slugs throw `InvalidArgumentException` before a request is sent.
 - Inject `AvonezSmsClient\AvonezSmsClient\AvonezSmsClient` or use `AvonezSmsClient\AvonezSmsClient\Facades\AvonezSmsClient`.
 - Use explicit subscriber type and Avonez ID. Use `available($type, $id, $slug, $units)` for a boolean, `availability()` for the envelope, and `consume()` or `release()` with decimal-string units and an optional caller-provided idempotency key.
+- Treat a limit of `0` on a limit-type feature as unlimited. Availability and usage decisions remain with the API; do not infer availability solely from the limit.
 - Use `@avonezFeature($type, $id, $slug, $units)` / `@else` / `@endavonezFeature` for presentation. Enforce and consume server-side as well.
 - Use `service()`, `overview()`, `plans()`, `plan()`, `price()`, `features()`, `feature()`, `subscriptions()`, `usages()`, `subscriberSubscriptions()`, `status()`, `entitlements()`, `grants()`, and `subscriberUsages()` for API reads. Paginated list methods accept a query array and return the full response envelope.
 

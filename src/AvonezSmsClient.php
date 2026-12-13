@@ -129,6 +129,48 @@ class AvonezSmsClient
         return $enabled;
     }
 
+    /**
+     * Check if a toggle feature is enabled for a subscriber by examining the entitlements list.
+     *
+     * The entitlements endpoint (/subscribers/{type}/{subscriber}/features) returns toggle features
+     * with "type": "toggle". The presence of a toggle feature in this list means it is enabled
+     * for the subscriber.
+     */
+    public function isToggleEnabledFromEntitlements(string $type, string|int $subscriber, string $slug): bool
+    {
+        $response = $this->entitlements($type, $subscriber);
+        $features = $response['data'] ?? [];
+
+        foreach ($features as $feature) {
+            if (($feature['slug'] ?? '') === $slug && ($feature['type'] ?? '') === 'toggle') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if a toggle feature is enabled for a subscriber by examining the status endpoint.
+     *
+     * The status endpoint (/subscribers/{type}/{subscriber}/status) returns the subscriber's plan
+     * with features in data.plan.features. Toggle features have "type": "toggle" and quota "1"
+     * when enabled.
+     */
+    public function isToggleEnabledFromStatus(string $type, string|int $subscriber, string $slug): bool
+    {
+        $response = $this->status($type, $subscriber);
+        $features = $response['data']['plan']['features'] ?? [];
+
+        foreach ($features as $feature) {
+            if (($feature['slug'] ?? '') === $slug && ($feature['type'] ?? '') === 'toggle' && ($feature['quota'] ?? '0') === '1') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param array<string, mixed> $query
      * @return array<string, mixed>
      */

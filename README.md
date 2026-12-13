@@ -62,12 +62,22 @@ if (AvonezSmsClient::available('user', $avonezId, 'messages', '1')) {
     $result = AvonezSmsClient::consume('user', $avonezId, 'messages', '1', 'order-123');
 }
 
-// Check if a toggle feature is enabled for a subscriber
+// Check if a toggle feature is enabled for a subscriber (via grants endpoint)
 if (AvonezSmsClient::isToggleEnabled('organization', $avonezId, 'premium-support')) {
     // Toggle feature is enabled
 }
 
-// Get full toggle feature details
+// Check if a toggle feature is enabled from entitlements list
+if (AvonezSmsClient::isToggleEnabledFromEntitlements('organization', $avonezId, 'branch-transfers')) {
+    // Toggle feature is enabled (present in entitlements with type: toggle)
+}
+
+// Check if a toggle feature is enabled from status endpoint
+if (AvonezSmsClient::isToggleEnabledFromStatus('organization', $avonezId, 'branch-transfers')) {
+    // Toggle feature is enabled (present in status plan features with type: toggle and quota: 1)
+}
+
+// Get full toggle feature details from grants endpoint
 $toggle = AvonezSmsClient::toggleEnabled('organization', $avonezId, 'premium-support');
 ```
 
@@ -75,7 +85,7 @@ The subscriber type and ID must identify the exact subscriber in Avonez; the pac
 
 For limit-type features, a limit of `0` means unlimited, not zero available units. The API remains responsible for availability and usage decisions, including any other eligibility checks; the client preserves its responses without interpreting the limit locally.
 
-Toggle features (boolean on/off features) are checked via the grants endpoint using `isToggleEnabled()` or `toggleEnabled()`. They are not included in the entitlements list; use the grants endpoint to check their status.
+Toggle features (boolean on/off features) are checked via the grants endpoint using `isToggleEnabled()` or `toggleEnabled()`. They are also included in the entitlements list (`entitlements()`) with `"type": "toggle"` — their presence in the list means they are enabled for the subscriber. Use `isToggleEnabledFromEntitlements()` to check toggle status from the entitlements list. They are also included in the status endpoint (`status()`) under `data.plan.features` with `"type": "toggle"` and `"quota": "1"` when enabled. Use `isToggleEnabledFromStatus()` to check toggle status from the status endpoint.
 
 Pass the same idempotency key only for an identical mutation. The package does not generate keys, retry requests, or cache responses.
 

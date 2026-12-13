@@ -122,6 +122,79 @@ it('rejects invalid toggle enabled results', function (mixed $data) {
     Avonez::isToggleEnabled('organization', 123, 'premium-support');
 })->with([[null], [[]], ['invalid'], [['enabled' => 'false']], [['enabled' => 1]]])->throws(UnexpectedValueException::class);
 
+it('checks toggle feature from entitlements list', function (bool $expected, array $features) {
+    Http::fake(['*' => Http::response(['data' => $features])]);
+
+    expect(Avonez::isToggleEnabledFromEntitlements('organization', 123, 'branch-transfers'))->toBe($expected);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && parse_url($request->url(), PHP_URL_PATH) === '/api/v1/subscribers/organization/123/features'
+        && $request->data() == []);
+})->with([
+    [true, [
+        ['slug' => 'branch-transfers', 'type' => 'toggle', 'name' => 'Stock transfers'],
+        ['slug' => 'messages', 'type' => 'limit', 'name' => 'Messages'],
+    ]],
+    [false, [
+        ['slug' => 'messages', 'type' => 'limit', 'name' => 'Messages'],
+        ['slug' => 'seats', 'type' => 'limit', 'name' => 'Seats'],
+    ]],
+    [false, []],
+]);
+
+it('returns false when toggle feature slug exists but type is not toggle', function () {
+    Http::fake(['*' => Http::response(['data' => [
+        ['slug' => 'branch-transfers', 'type' => 'limit', 'name' => 'Stock transfers'],
+    ]])]);
+
+    expect(Avonez::isToggleEnabledFromEntitlements('organization', 123, 'branch-transfers'))->toBe(false);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && parse_url($request->url(), PHP_URL_PATH) === '/api/v1/subscribers/organization/123/features');
+});
+
+it('checks toggle feature from status endpoint', function (bool $expected, array $features) {
+    Http::fake(['*' => Http::response(['data' => ['plan' => ['features' => $features]]])]);
+
+    expect(Avonez::isToggleEnabledFromStatus('organization', 123, 'branch-transfers'))->toBe($expected);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && parse_url($request->url(), PHP_URL_PATH) === '/api/v1/subscribers/organization/123/status'
+        && $request->data() == []);
+})->with([
+    [true, [
+        ['slug' => 'branch-transfers', 'type' => 'toggle', 'quota' => '1', 'name' => 'Stock transfers'],
+        ['slug' => 'messages', 'type' => 'limit', 'quota' => '100', 'name' => 'Messages'],
+    ]],
+    [false, [
+        ['slug' => 'messages', 'type' => 'limit', 'quota' => '100', 'name' => 'Messages'],
+        ['slug' => 'seats', 'type' => 'limit', 'quota' => '10', 'name' => 'Seats'],
+    ]],
+    [false, []],
+]);
+
+it('returns false when toggle feature slug exists but type is not toggle in status', function () {
+    Http::fake(['*' => Http::response(['data' => ['plan' => ['features' => [
+        ['slug' => 'branch-transfers', 'type' => 'limit', 'quota' => '1', 'name' => 'Stock transfers'],
+    ]]]])]);
+
+    expect(Avonez::isToggleEnabledFromStatus('organization', 123, 'branch-transfers'))->toBe(false);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && parse_url($request->url(), PHP_URL_PATH) === '/api/v1/subscribers/organization/123/status');
+});
+
+it('returns false when toggle feature exists but quota is not 1 in status', function () {
+    Http::fake(['*' => Http::response(['data' => ['plan' => ['features' => [
+        ['slug' => 'branch-transfers', 'type' => 'toggle', 'quota' => '0', 'name' => 'Stock transfers'],
+    ]]]])]);
+
+    expect(Avonez::isToggleEnabledFromStatus('organization', 123, 'branch-transfers'))->toBe(false);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && parse_url($request->url(), PHP_URL_PATH) === '/api/v1/subscribers/organization/123/status');
+});
+
 it('preserves unlimited zero limits in API responses', function (string $method, array $arguments, int|string $limit) {
     $result = ['data' => ['limit' => $limit, 'used' => '10']];
     Http::fake(['*' => Http::response($result)]);

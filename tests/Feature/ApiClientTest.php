@@ -54,12 +54,24 @@ it('maps catalog and subscriber reads to the documented endpoints', function (st
     ['status', ['user', 123], 'subscribers/user/123/status', []],
     ['entitlements', ['organization', 123], 'subscribers/organization/123/features', []],
     ['grants', ['branch', 123, ['page' => 2]], 'subscribers/branch/123/grants', ['page' => 2]],
+    ['toggleEnabled', ['organization', 123, 'premium-support'], 'subscribers/organization/123/grants/premium-support', []],
     ['subscriberUsages', ['user', 123, ['page' => 2]], 'subscribers/user/123/usages', ['page' => 2]],
     ['availability', ['user', 123, 'messages', '0.12345678'], 'subscribers/user/123/features/messages/availability', ['units' => '0.12345678']],
     ['availability', ['user', 123, 'messages'], 'subscribers/user/123/features/messages/availability', ['units' => '1']],
     ['feature', ['a/b'], 'features/a%2Fb', []],
     ['status', ['user/team', '123/456'], 'subscribers/user%2Fteam/123%2F456/status', []],
 ]);
+
+it('maps isToggleEnabled to the documented endpoint', function () {
+    $result = ['data' => ['enabled' => true]];
+    Http::fake(['*' => Http::response($result)]);
+
+    expect(app(AvonezSmsClient::class)->isToggleEnabled('organization', 123, 'premium-support'))->toBe(true);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && parse_url($request->url(), PHP_URL_PATH) === '/api/v1/subscribers/organization/123/grants/premium-support'
+        && $request->data() == []);
+});
 
 it('sends usage mutations as JSON with the caller idempotency key', function (string $method, string $slug) {
     Http::fake(['*' => Http::response(['data' => ['used' => '0.12345678']])]);
@@ -87,6 +99,28 @@ it('returns only the API availability boolean', function (bool $available) {
 
     expect(Avonez::available('user', 123, 'messages'))->toBe($available);
 })->with([true, false]);
+
+it('returns the toggle enabled envelope', function () {
+    Http::fake(['*' => Http::response(['data' => ['enabled' => true, 'granted_at' => '2024-01-01T00:00:00Z']])]);
+
+    expect(Avonez::toggleEnabled('organization', 123, 'premium-support'))
+        ->toBe(['data' => ['enabled' => true, 'granted_at' => '2024-01-01T00:00:00Z']]);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && $request->url() === 'https://api.example.test/api/v1/subscribers/organization/123/grants/premium-support');
+});
+
+it('returns only the API toggle enabled boolean', function (bool $enabled) {
+    Http::fake(['*' => Http::response(['data' => ['enabled' => $enabled]])]);
+
+    expect(Avonez::isToggleEnabled('organization', 123, 'premium-support'))->toBe($enabled);
+})->with([true, false]);
+
+it('rejects invalid toggle enabled results', function (mixed $data) {
+    Http::fake(['*' => Http::response(['data' => $data])]);
+
+    Avonez::isToggleEnabled('organization', 123, 'premium-support');
+})->with([[null], [[]], ['invalid'], [['enabled' => 'false']], [['enabled' => 1]]])->throws(UnexpectedValueException::class);
 
 it('preserves unlimited zero limits in API responses', function (string $method, array $arguments, int|string $limit) {
     $result = ['data' => ['limit' => $limit, 'used' => '10']];

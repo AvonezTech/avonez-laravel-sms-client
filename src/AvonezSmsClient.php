@@ -104,6 +104,31 @@ class AvonezSmsClient
         return $this->request('GET', $this->subscriberPath($type, $subscriber).'/grants', $query);
     }
 
+    /**
+     * Check if a toggle feature is enabled for a subscriber.
+     *
+     * @return array<string, mixed>
+     */
+    public function toggleEnabled(string $type, string|int $subscriber, string $slug): array
+    {
+        return $this->request('GET', $this->subscriberPath($type, $subscriber).'/grants/'.rawurlencode($slug));
+    }
+
+    /**
+     * Check if a toggle feature is enabled for a subscriber (boolean).
+     */
+    public function isToggleEnabled(string $type, string|int $subscriber, string $slug): bool
+    {
+        $response = $this->toggleEnabled($type, $subscriber, $slug);
+        $enabled = $response['data']['enabled'] ?? null;
+
+        if (! is_bool($enabled)) {
+            throw new UnexpectedValueException('The API response does not contain a valid toggle enabled result.');
+        }
+
+        return $enabled;
+    }
+
     /** @param array<string, mixed> $query
      * @return array<string, mixed>
      */

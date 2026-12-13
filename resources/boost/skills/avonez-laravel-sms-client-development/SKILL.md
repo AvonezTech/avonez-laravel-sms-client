@@ -30,8 +30,9 @@ Use this skill when a Laravel application needs to integrate the Avonez Laravel 
 - Inject `AvonezSmsClient\AvonezSmsClient\AvonezSmsClient` or use `AvonezSmsClient\AvonezSmsClient\Facades\AvonezSmsClient`.
 - Use explicit subscriber type and Avonez ID. Use `available($type, $id, $slug, $units)` for a boolean, `availability()` for the envelope, and `consume()` or `release()` with decimal-string units and an optional caller-provided idempotency key.
 - Treat a limit of `0` on a limit-type feature as unlimited. Availability and usage decisions remain with the API; do not infer availability solely from the limit.
+- Check toggle features (boolean on/off features) using `isToggleEnabled($type, $id, $slug)` for a boolean or `toggleEnabled($type, $id, $slug)` for the full envelope. Toggle features are not included in entitlements; use the grants endpoint.
 - Use `@avonezFeature($type, $id, $slug, $units)` / `@else` / `@endavonezFeature` for presentation. Enforce and consume server-side as well.
-- Use `service()`, `overview()`, `plans()`, `plan()`, `price()`, `features()`, `feature()`, `subscriptions()`, `usages()`, `subscriberSubscriptions()`, `status()`, `entitlements()`, `grants()`, and `subscriberUsages()` for API reads. Paginated list methods accept a query array and return the full response envelope.
+- Use `service()`, `overview()`, `plans()`, `plan()`, `price()`, `features()`, `feature()`, `subscriptions()`, `usages()`, `subscriberSubscriptions()`, `status()`, `entitlements()`, `grants()`, `toggleEnabled()`, `isToggleEnabled()`, and `subscriberUsages()` for API reads. Paginated list methods accept a query array and return the full response envelope.
 
 ## Rules, References, and Templates
 

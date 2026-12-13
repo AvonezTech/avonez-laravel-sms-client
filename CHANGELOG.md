@@ -10,6 +10,8 @@
 ### Added
 
 - `features` option in the package config for listing enabled feature slugs.
+- `toggleEnabled($type, $id, $slug)` method to get the full toggle feature envelope from the grants endpoint.
+- `isToggleEnabled($type, $id, $slug)` method to get a boolean indicating if a toggle feature is enabled for a subscriber.
 
 ### Upgrade Notes
 
@@ -21,6 +23,8 @@ Publish the config, then list every feature slug your application uses:
 ],
 
 ```
+
+Toggle features (boolean on/off features) are now properly handled via the grants endpoint. Use `isToggleEnabled()` or `toggleEnabled()` to check their status instead of assuming they are enabled when present in the entitlements list.
 ## [v0.1.0](https://github.com/avonez-tech/avonez-laravel-sms-client/compare/...v0.1.0) - 202x-xx-xx
 
 Initial pre-release.

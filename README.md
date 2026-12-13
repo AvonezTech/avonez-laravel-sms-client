@@ -61,11 +61,21 @@ $price = AvonezSmsClient::price('pro', 'USD', '10', 'count-pcs');
 if (AvonezSmsClient::available('user', $avonezId, 'messages', '1')) {
     $result = AvonezSmsClient::consume('user', $avonezId, 'messages', '1', 'order-123');
 }
+
+// Check if a toggle feature is enabled for a subscriber
+if (AvonezSmsClient::isToggleEnabled('organization', $avonezId, 'premium-support')) {
+    // Toggle feature is enabled
+}
+
+// Get full toggle feature details
+$toggle = AvonezSmsClient::toggleEnabled('organization', $avonezId, 'premium-support');
 ```
 
 The subscriber type and ID must identify the exact subscriber in Avonez; the package does not infer them from the logged-in user. `available()` defaults to one unit and returns the API's boolean. It does not reserve units: use the atomic `consume()` operation to actually consume them. Use strings for units to preserve decimal precision (up to eight decimal places). `release()` is for previously consumed limit-type units.
 
 For limit-type features, a limit of `0` means unlimited, not zero available units. The API remains responsible for availability and usage decisions, including any other eligibility checks; the client preserves its responses without interpreting the limit locally.
+
+Toggle features (boolean on/off features) are checked via the grants endpoint using `isToggleEnabled()` or `toggleEnabled()`. They are not included in the entitlements list; use the grants endpoint to check their status.
 
 Pass the same idempotency key only for an identical mutation. The package does not generate keys, retry requests, or cache responses.
 
@@ -78,7 +88,7 @@ All methods except `available()` return the complete decoded response envelope, 
 | Service | `service()`, `overview()` |
 | Catalog | `plans($query = [])`, `plan($slug)`, `price($slug, $currency, $quantity = null, $unit = null)`, `features($query = [])`, `feature($slug)` |
 | Service records | `subscriptions($query = [])`, `usages($query = [])` |
-| Subscriber records | `subscriberSubscriptions($type, $id, $query = [])`, `status($type, $id)`, `entitlements($type, $id)`, `grants($type, $id, $query = [])`, `subscriberUsages($type, $id, $query = [])` |
+| Subscriber records | `subscriberSubscriptions($type, $id, $query = [])`, `status($type, $id)`, `entitlements($type, $id)`, `grants($type, $id, $query = [])`, `toggleEnabled($type, $id, $slug)`, `isToggleEnabled($type, $id, $slug)`, `subscriberUsages($type, $id, $query = [])` |
 | Feature usage | `availability($type, $id, $slug, $units = '1')`, `available($type, $id, $slug, $units = '1')`, `consume($type, $id, $slug, $units, $idempotencyKey = null)`, `release($type, $id, $slug, $units, $idempotencyKey = null)` |
 
 The price endpoint sends its parameters in the query string, as described by its query parameters. API validation remains the server's responsibility.
